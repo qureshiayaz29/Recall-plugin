@@ -32,21 +32,26 @@ def helper():
     shutil.rmtree(home, ignore_errors=True)
 
 
+def req(c, payload):
+    # Generous timeout: the first call may load the embedder and compile Metal shaders.
+    return c.request(payload, timeout=120)
+
+
 def upsert(c, nid, text, path=None, title=None):
-    return c.request({"cmd": "upsert_note", "id": nid, "title": title or nid, "path": path, "text": text})
+    return req(c, {"cmd": "upsert_note", "id": nid, "title": title or nid, "path": path, "text": text})
 
 
 def wait_embedded(c, timeout=30):
     deadline = time.time() + timeout
     while time.time() < deadline:
-        if c.request({"cmd": "status"})["pending"] == 0:
+        if req(c, {"cmd": "status"})["pending"] == 0:
             return
         time.sleep(0.1)
     raise AssertionError("embedding did not finish")
 
 
 def test_status_and_second_instance_refused(helper):
-    st = helper.client.request({"cmd": "status"})
+    st = req(helper.client, {"cmd": "status"})
     assert st["notes"] == 0 and st["model"]["state"] == "not_started"
     # A second ensure_running must reuse the same helper.
     assert HelperProcess(BINARY, helper.home).ensure_running()
@@ -58,20 +63,20 @@ def test_upsert_search_related_delete(helper):
     assert s == {"added": 2, "removed": 0, "kept": 0}
     upsert(c, "/notes/orders.md", "Order service\n\nWe resubmit failed orders up to 3 times.\n\nTicket INC-4521 tracks it.",
            path="/notes/orders.md", title="orders.md")
-    hits = c.request({"cmd": "search", "query": "INC-4521", "flush": True})["hits"]
+    hits = req(c, {"cmd": "search", "query": "INC-4521", "flush": True})["hits"]
     assert hits[0]["note_id"] == "/notes/orders.md"
     assert hits[0]["line"] == 4
     assert "INC-4521" in hits[0]["preview"]
 
-    hits = c.request({"cmd": "search", "query": "failed orders", "flush": True})["hits"]
+    hits = req(c, {"cmd": "search", "query": "failed orders", "flush": True})["hits"]
     assert hits[0]["note_id"] == "/notes/orders.md"
 
     wait_embedded(c)
-    rel = c.request({"cmd": "related", "text": "resubmit failed orders", "note_id": "/notes/orders.md"})["hits"]
+    rel = req(c, {"cmd": "related", "text": "resubmit failed orders", "note_id": "/notes/orders.md"})["hits"]
     assert all(h["note_id"] != "/notes/orders.md" for h in rel)
 
-    assert c.request({"cmd": "delete_note", "id": "u-1"})["removed"] == 2
-    assert c.request({"cmd": "search", "query": "milk", "flush": True})["hits"] == []
+    assert req(c, {"cmd": "delete_note", "id": "u-1"})["removed"] == 2
+    assert req(c, {"cmd": "search", "query": "milk", "flush": True})["hits"] == []
 
 
 def test_editing_keeps_unchanged_chunks(helper):
@@ -86,10 +91,10 @@ def test_unsaved_tab_saved_to_file_is_renamed(helper):
     c = helper.client
     upsert(c, "uuid-9", "draft about kafka consumers")
     wait_embedded(c)
-    assert c.request({"cmd": "rename_note", "old_id": "uuid-9", "new_id": "/x/kafka.md",
+    assert req(c, {"cmd": "rename_note", "old_id": "uuid-9", "new_id": "/x/kafka.md",
                       "title": "kafka.md", "path": "/x/kafka.md"})["renamed"]
-    assert c.request({"cmd": "status"})["pending"] == 0
-    hits = c.request({"cmd": "search", "query": "kafka"})["hits"]
+    assert req(c, {"cmd": "status"})["pending"] == 0
+    hits = req(c, {"cmd": "search", "query": "kafka"})["hits"]
     assert [h["note_id"] for h in hits] == ["/x/kafka.md"]
 
 
@@ -98,8 +103,8 @@ def test_prune_removes_only_closed_unsaved_tabs(helper):
     upsert(c, "keep-me", "one")
     upsert(c, "closed", "two")
     upsert(c, "/saved.md", "three", path="/saved.md")
-    assert c.request({"cmd": "prune", "keep": ["keep-me"]})["removed"] == 1
-    assert c.request({"cmd": "status"})["notes"] == 2
+    assert req(c, {"cmd": "prune", "keep": ["keep-me"]})["removed"] == 1
+    assert req(c, {"cmd": "status"})["notes"] == 2
 
 
 def test_ask_without_model_reports_not_ready(helper):
@@ -111,7 +116,7 @@ def test_ask_without_model_reports_not_ready(helper):
 
 def test_bad_request_is_an_error_not_a_crash(helper):
     with pytest.raises(HelperError):
-        helper.client.request({"cmd": "nope"})
+        req(helper.client, {"cmd": "nope"})
     assert helper.client.ping()
 
 
@@ -129,5 +134,5 @@ def test_large_note(helper):
     t = time.time()
     upsert(helper.client, "big", text)
     assert time.time() - t < 10
-    hits = helper.client.request({"cmd": "search", "query": "paragraph 2999", "flush": False})["hits"]
+    hits = req(helper.client, {"cmd": "search", "query": "paragraph 2999", "flush": False})["hits"]
     assert any(h["note_id"] == "big" for h in hits)
