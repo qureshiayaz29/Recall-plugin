@@ -1,0 +1,21 @@
+[
+    { "caption": "Recall: Search", "command": "recall_search" },
+    { "caption": "Recall: Related", "command": "recall_related" },
+    { "caption": "Recall: Ask", "command": "recall_ask" },
+    { "caption": "Recall: Download Model", "command": "recall_download_model" },
+    { "caption": "Recall: Pause Download", "command": "recall_pause_download" },
+    { "caption": "Recall: Delete Model", "command": "recall_delete_model" },
+    { "caption": "Recall: Status", "command": "recall_status" },
+    { "caption": "Recall: Re-index Open Tabs", "command": "recall_reindex" },
+    { "caption": "Recall: Open Log", "command": "recall_open_log" },
+    {
+        "caption": "Preferences: Recall Settings",
+        "command": "edit_settings",
+        "args": { "base_file": "${packages}/Recall/Recall.sublime-settings", "default": "{\n\t$0\n}\n" }
+    },
+    {
+        "caption": "Preferences: Recall Key Bindings",
+        "command": "edit_settings",
+        "args": { "base_file": "${packages}/Recall/Default (OSX).sublime-keymap", "default": "[\n\t$0\n]\n" }
+    }
+]

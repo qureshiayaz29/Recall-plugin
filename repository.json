@@ -1,0 +1,19 @@
+{
+    "$schema": "sublime://packagecontrol.io/schemas/repository",
+    "schema_version": "4.0.0",
+    "packages": [
+        {
+            "name": "Recall",
+            "details": "https://github.com/qureshiayaz29/Recall-plugin",
+            "labels": ["search", "ai", "notes"],
+            "releases": [
+                {
+                    "sublime_text": ">=4107",
+                    "platforms": ["osx"],
+                    "asset": "Recall.sublime-package",
+                    "tags": true
+                }
+            ]
+        }
+    ]
+}

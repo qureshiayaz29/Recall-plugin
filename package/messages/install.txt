@@ -1,0 +1,15 @@
+Recall
+======
+
+Search and ask questions across every open tab, saved or unsaved. Offline.
+
+  ctrl+option+F   Recall: Search   (by meaning and exact words)
+  ctrl+option+R   Recall: Related  (notes related to the paragraph under the cursor)
+  ctrl+option+A   Recall: Ask      (answers from your tabs, with sources)
+
+Search works straight away. Ask Mode needs a one-time model download
+(about 1.3 GB). Recall offers it on first start, or run
+"Recall: Download Model" from the Command Palette.
+
+Everything stays on this Mac. Data lives in
+~/Library/Application Support/Recall.

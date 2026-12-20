@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Tests (Linux, keyword build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: helper
+      - name: Rust tests
+        working-directory: helper
+        run: |
+          cargo clippy --no-default-features --all-targets -- -D warnings
+          cargo test --no-default-features
+          cargo build --no-default-features
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Python tests
+        run: |
+          pip install pytest
+          python -m pytest tests -v
+
+  macos:
+    name: Build + model tests (macOS)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: helper
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: .models
+          key: models-${{ hashFiles('scripts/models.env') }}
+      - name: Rust tests (llama.cpp build)
+        working-directory: helper
+        run: cargo test --release
+      - name: Build package
+        run: scripts/build-macos.sh
+      - name: Fetch Ask Mode model
+        run: scripts/fetch-models.sh --answerer
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Model tests
+        env:
+          RECALL_HELPER: ${{ github.workspace }}/dist/Recall/bin/recall-helper
+          RECALL_EMBEDDER: ${{ github.workspace }}/.models/bge-small-en-v1.5-q8_0.gguf
+          RECALL_ANSWERER: ${{ github.workspace }}/.models/answerer.gguf
+        run: |
+          pip install pytest
+          python -m pytest tests -v -s
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Recall-macos
+          path: |
+            dist/Recall.sublime-package
+            dist/Recall-*-macos.zip

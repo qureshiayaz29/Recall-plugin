@@ -1,0 +1,30 @@
+[
+    {
+        "id": "preferences",
+        "children": [
+            {
+                "id": "package-settings",
+                "children": [
+                    {
+                        "caption": "Recall",
+                        "children": [
+                            {
+                                "caption": "Settings",
+                                "command": "edit_settings",
+                                "args": { "base_file": "${packages}/Recall/Recall.sublime-settings", "default": "{\n\t$0\n}\n" }
+                            },
+                            {
+                                "caption": "Key Bindings",
+                                "command": "edit_settings",
+                                "args": { "base_file": "${packages}/Recall/Default (OSX).sublime-keymap", "default": "[\n\t$0\n]\n" }
+                            },
+                            { "caption": "-" },
+                            { "caption": "Status", "command": "recall_status" },
+                            { "caption": "Open Log", "command": "recall_open_log" }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+]

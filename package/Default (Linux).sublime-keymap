@@ -1,0 +1,9 @@
+[
+    { "keys": ["ctrl+alt+f"], "command": "recall_search" },
+    { "keys": ["ctrl+alt+r"], "command": "recall_related" },
+    { "keys": ["ctrl+alt+a"], "command": "recall_ask" },
+    {
+        "keys": ["enter"], "command": "recall_open_source",
+        "context": [{ "key": "setting.recall_answer", "operator": "equal", "operand": true }]
+    }
+]

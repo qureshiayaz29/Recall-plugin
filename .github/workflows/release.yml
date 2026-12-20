@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: helper
+      - name: Check tag matches version
+        run: |
+          v="$(grep -m1 '^version' helper/Cargo.toml | cut -d'"' -f2)"
+          [[ "v$v" == "${GITHUB_REF_NAME}" ]] || { echo "tag ${GITHUB_REF_NAME} != helper version v$v"; exit 1; }
+      - name: Build package
+        run: scripts/build-macos.sh
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/Recall.sublime-package dist/Recall-*-macos.zip \
+            --title "Recall $GITHUB_REF_NAME" --notes-file CHANGELOG.md

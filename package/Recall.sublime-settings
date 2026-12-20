@@ -1,0 +1,17 @@
+{
+    // Where the helper keeps its index, models and logs.
+    // Empty means ~/Library/Application Support/Recall.
+    "home": "",
+
+    // Wait this long after the last keystroke before re-indexing a tab.
+    "sync_delay_ms": 2000,
+
+    // Tabs larger than this (bytes) are not indexed.
+    "max_note_bytes": 1000000,
+
+    // Offer the Ask Mode model download once, on first start.
+    "offer_model_download": true,
+
+    // Set by Recall after the first-start prompt. Set to false to see it again.
+    "model_prompt_shown": false
+}
