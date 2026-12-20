@@ -15,7 +15,7 @@ jobs:
     name: Tests (Linux, keyword build)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -28,19 +28,21 @@ jobs:
           cargo clippy --no-default-features --all-targets -- -D warnings
           cargo test --no-default-features
           cargo build --no-default-features
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: "3.8"
+          python-version: "3.12"
       - name: Python tests
         run: |
-          pip install pytest
+          pip install pytest vermin
+          # Sublime's plugin host is Python 3.8: fail on anything newer.
+          vermin -t=3.8- --violations --no-tips package/
           python -m pytest tests -v
 
   macos:
     name: Build + model tests (macOS)
-    runs-on: macos-14
+    runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
@@ -59,7 +61,7 @@ jobs:
         run: scripts/build-macos.sh
       - name: Fetch Ask Mode model
         run: scripts/fetch-models.sh --answerer
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Model tests
